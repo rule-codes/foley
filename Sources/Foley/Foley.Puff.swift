@@ -55,7 +55,7 @@ extension Foley.Puff {
     /// The sound pressure at `distance`, one value each `interval` from the start of the breath to its end.
     public func pressures(
         interval: Time.Duration.Value<Double>,
-        distance: Length<Space.Physical, Double> = Space.Physical.metres(1)
+        distance: Space::Space.Length<Space.Physical, Double> = Space.Physical.metres(1)
     ) -> [Pressure.Value<Double>] {
         let dt = interval.underlying
         let count = Swift.max(Int((duration.underlying / dt).rounded(.up)), 0)

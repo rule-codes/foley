@@ -66,7 +66,7 @@ extension Foley.Step {
     /// the ground 5 ms in.
     public func pressures(
         interval: Time.Duration.Value<Double>,
-        distance: Length<Space.Physical, Double> = Space.Physical.metres(1)
+        distance: Space::Space.Length<Space.Physical, Double> = Space.Physical.metres(1)
     ) -> [Pressure.Value<Double>] {
         let dt = interval.underlying
         let count = Int((Self.length.underlying / dt).rounded(.up))

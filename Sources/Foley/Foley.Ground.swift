@@ -13,8 +13,8 @@ extension Foley {
         public var stone: Density.Value<Double>
         /// How the grit's stone gives where two grains touch.
         public var elastic: Contact.Elastic
-        public var smallest: Length<Space.Physical, Double>
-        public var largest: Length<Space.Physical, Double>
+        public var smallest: Space::Space.Length<Space.Physical, Double>
+        public var largest: Space::Space.Length<Space.Physical, Double>
         /// How many grains the lightest foot knocks.
         public var fewest: Int
         /// How many grains the heaviest foot knocks.
@@ -26,8 +26,8 @@ extension Foley {
             poisson: Strain.Ratio.Value<Double>,
             stone: Density.Value<Double>,
             elastic: Contact.Elastic,
-            smallest: Length<Space.Physical, Double>,
-            largest: Length<Space.Physical, Double>,
+            smallest: Space::Space.Length<Space.Physical, Double>,
+            largest: Space::Space.Length<Space.Physical, Double>,
             fewest: Cardinal,
             most: Cardinal
         ) {

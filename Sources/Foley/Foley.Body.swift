@@ -9,9 +9,9 @@ extension Foley {
     /// The body lies in the x–y plane with a corner at the origin, its length along x and its material's first
     /// axis with it. Its mesh is `columns` × `rows` quadrilaterals, the vertices numbered row by row.
     public struct Body: Sendable {
-        public let length: Length<Space.Physical, Double>
-        public let width: Length<Space.Physical, Double>
-        public let thickness: Length<Space.Physical, Double>
+        public let length: Space::Space.Length<Space.Physical, Double>
+        public let width: Space::Space.Length<Space.Physical, Double>
+        public let thickness: Space::Space.Length<Space.Physical, Double>
         public let material: Material
         /// How many faces radiate: 2 for a body in free air, 1 for a floor or a panel whose back is closed.
         public let faces: Int
@@ -23,9 +23,9 @@ extension Foley {
 
         /// The body's `count` lowest modes, its outline held as `edge`.
         public init(
-            length: Length<Space.Physical, Double>,
-            width: Length<Space.Physical, Double>,
-            thickness: Length<Space.Physical, Double>,
+            length: Space::Space.Length<Space.Physical, Double>,
+            width: Space::Space.Length<Space.Physical, Double>,
+            thickness: Space::Space.Length<Space.Physical, Double>,
             material: Material,
             edge: Acoustics.Plate.Edge,
             faces: Cardinal = 2,
@@ -139,7 +139,7 @@ extension Foley.Body {
     /// root mean square amplitude V √(M / ρ h S). Each face radiates ½ ρ₀ c σ S times its square, and spread
     /// over a sphere this is an amplitude ρ₀ c V √(faces σ M / (4π ρ h)) / r, as swift-acoustics-fracture's
     /// shards radiate.
-    public func gain(_ mode: Acoustics.Plate.Mode, at distance: Length<Space.Physical, Double>) -> Double {
+    public func gain(_ mode: Acoustics.Plate.Mode, at distance: Space::Space.Length<Space.Physical, Double>) -> Double {
         let rc = air.density.underlying * air.speed.underlying
         let surface = material.plate.density.underlying * thickness.underlying
         let share = Double(faces) * mode.efficiency * mode.mass.underlying / (4 * Double.pi * surface)
@@ -156,7 +156,7 @@ extension Foley.Body {
         _ strikes: [(time: Time.Duration.Value<Double>, strike: Foley.Strike)],
         count: Cardinal,
         interval: Time.Duration.Value<Double>,
-        distance: Length<Space.Physical, Double> = Space.Physical.metres(1)
+        distance: Space::Space.Length<Space.Physical, Double> = Space.Physical.metres(1)
     ) -> [Pressure.Value<Double>] {
         let count = Int(bitPattern: count)
         let dt = interval.underlying
@@ -245,7 +245,7 @@ extension Foley.Body {
     /// ratio, and solved again at that thickness. `aspect` is the width over the length.
     public static func bar(
         of material: Foley.Material,
-        length: Length<Space.Physical, Double>,
+        length: Space::Space.Length<Space.Physical, Double>,
         aspect: Double = 1.0 / 6,
         ringing frequency: Frequency.Value<Double>,
         count: Cardinal = 16

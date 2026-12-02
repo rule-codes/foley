@@ -25,7 +25,7 @@ extension Foley {
         /// The mean slope of the strip's grains where the head meets them.
         public var slope: Double
         /// How far apart the strip's grains are along the stroke.
-        public var spacing: Length<Space.Physical, Double>
+        public var spacing: Space::Space.Length<Space.Physical, Double>
         /// How fast the head is drawn along the strip.
         public var speed: Velocity.Value<Double>
         /// How long the head is on the strip; N rises and falls as sin(π t / stroke) over it.
@@ -91,7 +91,7 @@ extension Foley.Match {
     /// strip 5 ms in and catches as it leaves it.
     public func pressures(
         interval: Time.Duration.Value<Double>,
-        distance: Length<Space.Physical, Double> = Space.Physical.metres(1),
+        distance: Space::Space.Length<Space.Physical, Double> = Space.Physical.metres(1),
         seed: UInt64 = 0
     ) -> [Pressure.Value<Double>] {
         let dt = interval.underlying
@@ -119,7 +119,7 @@ extension Foley.Match {
     func scrape(
         count: Int,
         interval dt: Double,
-        distance: Length<Space.Physical, Double>,
+        distance: Space::Space.Length<Space.Physical, Double>,
         seed: UInt64
     ) -> [Double] {
         var draws = Threefry.Generator(key: Threefry.Key(seed: seed), stream: 0x6D61_7463)
@@ -186,7 +186,7 @@ extension Foley.Match {
     func flare(
         count: Int,
         interval: Time.Duration.Value<Double>,
-        distance: Length<Space.Physical, Double>,
+        distance: Space::Space.Length<Space.Physical, Double>,
         seed: UInt64
     ) -> [Double] {
         let dt = interval.underlying

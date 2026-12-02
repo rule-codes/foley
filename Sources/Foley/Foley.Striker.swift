@@ -5,9 +5,9 @@ extension Foley {
     public struct Striker: Hashable, Sendable {
         public var mass: Mass.Value<Double>
         public var elastic: Contact.Elastic
-        public var radius: Length<Space.Physical, Double>
+        public var radius: Space::Space.Length<Space.Physical, Double>
 
-        public init(mass: Mass.Value<Double>, elastic: Contact.Elastic, radius: Length<Space.Physical, Double>) {
+        public init(mass: Mass.Value<Double>, elastic: Contact.Elastic, radius: Space::Space.Length<Space.Physical, Double>) {
             self.mass = mass
             self.elastic = elastic
             self.radius = radius
@@ -42,7 +42,7 @@ extension Foley.Striker {
     public static func part(
         of material: Foley.Material,
         mass: Mass.Value<Double>,
-        radius: Length<Space.Physical, Double>
+        radius: Space::Space.Length<Space.Physical, Double>
     ) -> Self {
         Self(mass: mass, elastic: material.elastic, radius: radius)
     }
