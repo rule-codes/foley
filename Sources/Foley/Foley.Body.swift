@@ -170,7 +170,7 @@ extension Foley.Body {
             let g = gain(mode, at: distance)
             for (time, strike) in strikes {
                 let ring = strike.rings[index]
-                Self.ring(into: &out, from: time.underlying, amplitude: Complex.Number(g * ring.realValue, g * ring.imaginaryValue), omega: omega, sigma: sigma, step: dt)
+                Self.ring(into: &out, from: time.underlying, amplitude: Complex.Number(g * ring.real.value, g * ring.imaginary.value), omega: omega, sigma: sigma, step: dt)
             }
         }
         return out.map { Pressure.pascals($0) }
@@ -193,8 +193,8 @@ extension Foley.Body {
         let decay = Double.math.exp(-sigma * offset)
         let c0 = Double.math.cos(omega * offset)
         let s0 = Double.math.sin(omega * offset)
-        var zr = decay * (amplitude.realValue * c0 - amplitude.imaginaryValue * s0)
-        var zi = decay * (amplitude.realValue * s0 + amplitude.imaginaryValue * c0)
+        var zr = decay * (amplitude.real.value * c0 - amplitude.imaginary.value * s0)
+        var zi = decay * (amplitude.real.value * s0 + amplitude.imaginary.value * c0)
         let fade = Double.math.exp(-sigma * dt)
         let tr = fade * Double.math.cos(omega * dt)
         let ti = fade * Double.math.sin(omega * dt)

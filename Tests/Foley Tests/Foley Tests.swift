@@ -25,7 +25,7 @@ extension `Foley Tests` {
     /// The kinetic energy the modes are left with, Σ ½ M |U|².
     static func energy(_ strike: Foley.Strike, on body: Foley.Body) -> Double {
         zip(body.modes, strike.rings).reduce(0) { sum, pair in
-            sum + 0.5 * pair.0.mass.underlying * (pair.1.realValue * pair.1.realValue + pair.1.imaginaryValue * pair.1.imaginaryValue)
+            sum + 0.5 * pair.0.mass.underlying * (pair.1.real.value * pair.1.real.value + pair.1.imaginary.value * pair.1.imaginary.value)
         }
     }
 }
