@@ -30,7 +30,7 @@ extension Foley {
 extension Foley.Breeze {
     /// The sound pressure over `duration`, one value each `interval`.
     public func pressures(lasting duration: Time.Duration.Value<Double>, interval: Time.Duration.Value<Double>) -> [Pressure.Value<Double>] {
-        let heard = wind.pressures(count: Int(duration.underlying / interval.underlying), interval: interval)
+        let heard = wind.pressures(count: Cardinal(UInt(Int(duration.underlying / interval.underlying))), interval: interval)
         return heard.enumerated().map { index, value in
             let edge = Double(Swift.min(index, heard.count - index)) * interval.underlying
             return Pressure.pascals(value.underlying * Swift.min(edge, 1))

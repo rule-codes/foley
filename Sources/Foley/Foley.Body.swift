@@ -50,7 +50,7 @@ extension Foley {
                 )
             }
             let plate = Acoustics.Plate(mesh: mesh, thickness: thickness, material: material.plate, edge: edge)
-            self.modes = try Acoustics.Plate.Modes(plate, count: Int(bitPattern: count), air: air).elements
+            self.modes = try Acoustics.Plate.Modes.init(plate, count: Cardinal(UInt(Int(bitPattern: count))), air: air).elements
         }
     }
 }

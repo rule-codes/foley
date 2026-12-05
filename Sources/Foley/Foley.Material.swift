@@ -62,7 +62,7 @@ extension Foley.Material {
         let wood = Acoustics.Plate.Material.Wood.douglasFir
         return Self(
             plate: Acoustics.Plate.Material(wood, cut: .flat),
-            elastic: Contact.Elastic(young: wood.young.radial, poisson: wood.poisson.longitudinalRadial),
+            elastic: Contact.Elastic(young: wood.young.radial, poisson: wood.poisson.radial),
             loss: Loss.amount(0.01)
         )
     }
