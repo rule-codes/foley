@@ -1,12 +1,6 @@
 internal import Numeric
 
 extension Foley {
-    /// A puff of air, as a flame is blown out: a short jet from pursed lips, heard as the noise of its turbulence
-    /// (`Acoustics.Turbulence.Jet`, Lighthill's law), falling in pitch and level as the breath dies.
-    ///
-    /// The speed rises over `rise` as sin², then falls as e^(−t / `fall`) until `duration`. The jet's noise peaks
-    /// at St U / D and its pressure goes as U⁴, so as the breath slows it sinks and fades. Only the free jet is
-    /// heard: the lips' edges and anything the jet blows against are left out.
     public struct Puff: Sendable {
         public var jet: Acoustics.Turbulence.Jet
         public var peak: Velocity.Value<Double>
@@ -14,11 +8,8 @@ extension Foley {
         public var fall: Time.Duration.Value<Double>
         public var duration: Time.Duration.Value<Double>
         public var air: Acoustics.Air
-        /// Draws the turbulence.
         public var seed: UInt64
 
-        /// A puff through an opening of 8 mm at 15 m/s, rising over 30 ms and falling with a time constant of
-        /// 0.1 s, 0.4 s in all (all chosen: a short, firm breath, as at a candle).
         public init(
             jet: Acoustics.Turbulence.Jet = Acoustics.Turbulence.Jet(diameter: Space.Physical.metres(0.008)),
             peak: Velocity.Value<Double> = Velocity.amount(15),
@@ -40,7 +31,6 @@ extension Foley {
 }
 
 extension Foley.Puff {
-    /// The speed of the breath `time` after it starts.
     public func speed(at time: Time.Duration.Value<Double>) -> Velocity.Value<Double> {
         let t = time.underlying
         guard t > 0, t < duration.underlying else { return .zero }
@@ -52,7 +42,6 @@ extension Foley.Puff {
         return Velocity.amount(peak.underlying * Double.math.exp(-(t - r) / fall.underlying))
     }
 
-    /// The sound pressure at `distance`, one value each `interval` from the start of the breath to its end.
     public func pressures(
         interval: Time.Duration.Value<Double>,
         distance: Space::Space.Length<Space.Physical, Double> = Space.Physical.metres(1)

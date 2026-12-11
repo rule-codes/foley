@@ -4,7 +4,6 @@ import Testing
 @testable import Foley
 
 extension `Foley Tests` {
-    /// A 6 mm stick swung to 20 m/s, a metre away, its lift toward the listener.
     static func swing(peak: Double) -> Foley.Swing {
         let stick = Acoustics.Turbulence.Cylinder(
             diameter: Space.Physical.metres(0.006),
@@ -19,7 +18,6 @@ extension `Foley Tests` {
         )
     }
 
-    /// At the top of the swing the stick whistles at its shedding frequency St U / d, and it is silent at rest.
     @Test func `A swung stick whistles at its shedding frequency at the top of the swing`() {
         let swing = Self.swing(peak: 20)
         let rate = 48_000.0
@@ -32,7 +30,6 @@ extension `Foley Tests` {
         #expect(abs(Double(crossings) - expected) <= 2, "\(crossings) cycles in 20 ms against \(expected)")
     }
 
-    /// Twice as fast is 18 dB louder at the top: the U⁶ law of the aeolian tone's intensity.
     @Test func `A swing twice as fast is eighteen decibels louder`() {
         func top(_ peak: Double) -> Double {
             let heard = Self.swing(peak: peak).pressures(interval: Time.Duration.seconds(1 / 48_000.0)).map(\.underlying)

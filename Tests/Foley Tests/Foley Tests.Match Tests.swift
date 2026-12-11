@@ -12,7 +12,6 @@ extension `Foley Tests` {
         }
     }()
 
-    /// A simply supported plate's lowest mode is (π/2) √(D / ρh) (1/a² + 1/b²) (Leissa 1969, NASA SP-160, ch. 4).
     @Test func `The box's side rings first where a simply supported plate does`() {
         let d = 4e9 * pow(0.000_6, 3) / (12 * (1 - 0.09))
         let expected = Double.pi / 2 * (d / (700 * 0.000_6)).squareRoot() * (1 / (0.053 * 0.053) + 1 / (0.016 * 0.016))
@@ -37,8 +36,6 @@ extension `Foley Tests` {
         #expect(zip(whole, zip(scrape, flare)).allSatisfy { abs($0 - ($1.0 + $1.1)) < 1e-12 })
     }
 
-    /// The impulses are in proportion to the grains' slope and the modes are linear, so twice the slope is
-    /// 20 log 2 louder.
     @Test func `Twice the grains' slope scrapes 6 dB louder`() {
         var steep = Self.match
         steep.slope = 2 * Self.match.slope

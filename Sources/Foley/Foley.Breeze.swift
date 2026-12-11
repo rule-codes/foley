@@ -1,8 +1,4 @@
 extension Foley {
-    /// A breeze in bare twigs some metres off, rising and dying away over a second at its ends.
-    ///
-    /// Chosen: a mean speed of 4 m/s, 12 at a strength of 1, gusting by a quarter of it over 30 m; 300 twigs of 2 to
-    /// 20 mm and 0.3 m, 5 to 30 m away. The sound is swift-acoustics-turbulence's `Wind`.
     public struct Breeze: Sendable {
         public var wind: Acoustics.Turbulence.Wind
 
@@ -28,7 +24,6 @@ extension Foley {
 }
 
 extension Foley.Breeze {
-    /// The sound pressure over `duration`, one value each `interval`.
     public func pressures(lasting duration: Time.Duration.Value<Double>, interval: Time.Duration.Value<Double>) -> [Pressure.Value<Double>] {
         let heard = wind.pressures(count: Cardinal(UInt(Int(duration.underlying / interval.underlying))), interval: interval)
         return heard.enumerated().map { index, value in

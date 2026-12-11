@@ -2,18 +2,12 @@ internal import Numeric
 internal import Threefry
 
 extension Foley {
-    /// Something swung through still air: a stick, a branch or a cloth's hem, as the cylinders it is made of, each
-    /// shedding its aeolian tone at the speed the swing has reached.
-    ///
-    /// The air is still and the body moves, which sheds as the wind past a body at rest does. Its speed rises and
-    /// falls over `duration` as `peak` × sin(π t / duration)^`shape`.
     public struct Swing: Sendable {
         public var bodies: [Acoustics.Turbulence.Body]
         public var peak: Velocity.Value<Double>
         public var duration: Time.Duration.Value<Double>
         public var shape: Double
         public var air: Acoustics.Air
-        /// Draws each body's starting phase.
         public var seed: UInt64
 
         public init(
@@ -35,18 +29,12 @@ extension Foley {
 }
 
 extension Foley.Swing {
-    /// The speed `time` into the swing.
     public func speed(at time: Time.Duration.Value<Double>) -> Velocity.Value<Double> {
         let share = time.underlying / duration.underlying
         guard share > 0, share < 1 else { return .zero }
         return Velocity.amount(peak.underlying * Double.math.pow(Double.math.sin(Double.pi * share), shape))
     }
 
-    /// The sound pressure at the listener, one value for each `interval` from the start of the swing to its end.
-    ///
-    /// As swift-acoustics-turbulence's `Wind.pressures` does for gusts: every 32 samples the speed is read at the
-    /// middle of the block, and each body's tone takes that speed's shedding frequency and the amplitude
-    /// √2 × `Cylinder.pressure` (Curle 1955 in Phillips's 1956 form), gliding there across the block.
     public func pressures(interval: Time.Duration.Value<Double>) -> [Pressure.Value<Double>] {
         let dt = interval.underlying
         let count = Swift.max(Int((duration.underlying / dt).rounded(.up)), 0)

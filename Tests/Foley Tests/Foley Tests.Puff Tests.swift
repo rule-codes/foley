@@ -12,7 +12,6 @@ extension `Foley Tests` {
         #expect(puff.speed(at: Time.Duration.seconds(0.4)).underlying == 0)
     }
 
-    /// Around its peak the breath is as loud as Lighthill's law gives for a steady jet at that speed.
     @Test func `At its peak a puff is as loud as Lighthill's jet`() {
         let puff = Foley.Puff()
         let heard = puff.pressures(interval: Self.interval).map(\.underlying)
@@ -25,8 +24,6 @@ extension `Foley Tests` {
         #expect(abs(20 * log10(Self.rms(window) / law)) < 1.5, "\(Self.rms(window)) against \(law)")
     }
 
-    /// The noise's mean frequency, read as the root-mean-square of its slope over its own, sinks as the breath
-    /// slows, as its peak St U / D does.
     @Test func `A puff falls in pitch as it dies`() {
         let heard = Foley.Puff().pressures(interval: Self.interval).map(\.underlying)
         func pitch(_ from: Double, _ to: Double) -> Double {

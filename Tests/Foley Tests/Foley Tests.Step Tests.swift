@@ -29,8 +29,6 @@ extension `Foley Tests` {
         #expect(20 * log10(heavy / light) > 6, "\(20 * log10(heavy / light)) dB")
     }
 
-    /// Lysmer's footing gives as a spring in series with the pad, so the landing lasts longer than the pad's Hertz
-    /// time on a rigid floor, 2.94 δ*/v, and the soil under it gives no more than the pad does.
     @Test func `The soil gives under the pad, and the landing outlasts Hertz's time on a rigid floor`() {
         let step = Foley.Step(weight: 0.5)
         let dt = 1 / Self.rate
@@ -44,9 +42,6 @@ extension `Foley Tests` {
         #expect(Double(touching) * dt < 2 * hertz, "\(Double(touching) * dt) s against \(hertz) s")
     }
 
-    /// Each knocked grain is a sphere whose speed falls from u to rest: its near-field term integrates to
-    /// ρ₀ b³ cos θ (−u) / (2 r²) and its far-field term to nothing, so the whole knock integrates to no more than
-    /// ρ₀ b³ u / (2 r²).
     @Test func `A knocked grain's sound integrates to its change of speed`() {
         var ground = Foley.Ground.road
         ground.smallest = Space.Physical.metres(0.002)
