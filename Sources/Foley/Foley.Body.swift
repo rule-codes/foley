@@ -173,28 +173,11 @@ extension Foley.Body {
 
 extension Foley.Body {
     public static func floorboard() throws(Acoustics.Plate.Error) -> Self {
-        try Self(
-            length: Space.Physical.metres(1.2),
-            width: Space.Physical.metres(0.14),
-            thickness: Space.Physical.metres(0.022),
-            material: .douglasFir,
-            edge: .supported,
-            faces: 1,
-            cells: (columns: 40, rows: 4),
-            count: 48
-        )
+        try Preset.floorboard.get()
     }
 
     public static func door() throws(Acoustics.Plate.Error) -> Self {
-        try Self(
-            length: Space.Physical.metres(2.0),
-            width: Space.Physical.metres(0.8),
-            thickness: Space.Physical.metres(0.04),
-            material: .douglasFir,
-            edge: .free,
-            cells: (columns: 20, rows: 8),
-            count: 40
-        )
+        try Preset.door.get()
     }
 
     public static func bar(

@@ -20,17 +20,7 @@ extension Foley {
 
 extension Foley.Match {
     public init() throws(Acoustics.Plate.Error) {
-        try self.init(
-            box: Foley.Body(
-                length: Space.Physical.metres(0.053),
-                width: Space.Physical.metres(0.016),
-                thickness: Space.Physical.metres(0.000_6),
-                material: .paperboard,
-                edge: .supported,
-                cells: (columns: 30, rows: 9),
-                count: 24
-            )
-        )
+        try self.init(box: Foley.Body.Preset.matchbox.get())
     }
 
     public init(box: Foley.Body) {
