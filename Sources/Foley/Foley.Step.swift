@@ -124,6 +124,16 @@ extension Foley.Step {
         return (pressures, depths, speeds)
     }
 
+    static func first(of reach: [Double], minimum height: Double) -> Int? {
+        var low = 0
+        var high = reach.count
+        while low < high {
+            let middle = (low + high) / 2
+            if reach[middle] >= height { high = middle } else { low = middle + 1 }
+        }
+        return low < reach.count ? low : nil
+    }
+
     func knock(into out: inout [Double], depths: [Double], speeds: [Double], interval dt: Double, distance r: Double) {
         let deepest = depths.max() ?? 0
         guard deepest > 0 else { return }
@@ -131,13 +141,18 @@ extension Foley.Step {
         var draws = Threefry.Generator(key: Threefry.Key(seed: seed), stream: 0x6772_6974)
         let ratio = ground.largest.underlying / ground.smallest.underlying
         let modulus = ground.elastic.contact(with: ground.elastic).underlying
+        var deepestSoFar = 0.0
+        let reach = depths.map { depth -> Double in
+            deepestSoFar = Swift.max(deepestSoFar, depth)
+            return deepestSoFar
+        }
         var grain = 0
         while grain < count {
             let b = ground.smallest.underlying * Double.math.pow(ratio, draws.unit(as: Double.self))
             let height = deepest * draws.unit(as: Double.self)
             let cosine = 2 * draws.unit(as: Double.self) - 1
             grain += 1
-            guard let reached = depths.firstIndex(where: { $0 >= height }) else { continue }
+            guard let reached = Self.first(of: reach, minimum: height) else { continue }
             let u = speeds[reached]
             guard u > 0 else { continue }
             let mass = ground.stone.underlying * 4 / 3 * Double.pi * b * b * b
