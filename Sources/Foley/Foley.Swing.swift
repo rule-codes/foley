@@ -79,3 +79,6 @@ extension Foley.Swing {
         return out.map { Pressure.pascals($0) }
     }
 }
+
+extension Foley.Swing: Swift.Equatable {}
+extension Foley.Swing: Swift.Hashable {}

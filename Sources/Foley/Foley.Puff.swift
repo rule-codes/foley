@@ -52,3 +52,6 @@ extension Foley.Puff {
         return jet.pressures(speeds: speeds, interval: interval, air: air, distance: distance, seed: seed)
     }
 }
+
+extension Foley.Puff: Swift.Equatable {}
+extension Foley.Puff: Swift.Hashable {}

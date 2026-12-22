@@ -135,7 +135,7 @@ extension Foley.Step {
     }
 
     func knock(into out: inout [Double], depths: [Double], speeds: [Double], interval dt: Double, distance r: Double) {
-        let deepest = depths.max() ?? 0
+        let deepest = depths.reduce(0, Swift.max)
         guard deepest > 0 else { return }
         let count = ground.fewest + Int((Double(ground.most - ground.fewest) * weight).rounded())
         var draws = Threefry.Generator(key: Threefry.Key(seed: seed), stream: 0x6772_6974)
@@ -185,3 +185,6 @@ extension Foley.Step {
         }
     }
 }
+
+extension Foley.Step: Swift.Equatable {}
+extension Foley.Step: Swift.Hashable {}

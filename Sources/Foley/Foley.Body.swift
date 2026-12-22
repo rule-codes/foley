@@ -227,3 +227,6 @@ extension Foley.Body {
         struck(at: vertex(along: 0.4, across: 0.5), by: .foot(weight: weight), speed: Velocity.amount(0.5))
     }
 }
+
+extension Foley.Body: Swift.Equatable {}
+extension Foley.Body: Swift.Hashable {}

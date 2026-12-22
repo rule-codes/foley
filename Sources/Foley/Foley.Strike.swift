@@ -9,3 +9,6 @@ extension Foley {
         }
     }
 }
+
+extension Foley.Strike: Swift.Equatable {}
+extension Foley.Strike: Swift.Hashable {}
