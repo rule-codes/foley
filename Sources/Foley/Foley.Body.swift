@@ -70,7 +70,7 @@ extension Foley.Body {
         let v = speed.underlying
         let modulus = striker.elastic.contact(with: material.elastic).underlying
         let deepest = Double.math.pow(15 * m * v * v / (16 * modulus * striker.radius.underlying.squareRoot()), 0.4)
-        let highest = modes.map { $0.frequency.underlying }.max() ?? 0
+        let highest = modes.lazy.map { $0.frequency.underlying }.max() ?? 0
         let dt = Swift.min(2.94 * deepest / v / 400, highest > 0 ? 0.02 / highest : .infinity)
         let resonances = modes.map { mode in
             Acoustics.Resonator.Mode(
