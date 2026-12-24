@@ -2,7 +2,7 @@
 
 Use this package when a scene needs the short sound of something touched, stepped on, shut or struck, computed from its material and shape instead of recorded.
 
-Class: composition.
+Class: atom.
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
 
