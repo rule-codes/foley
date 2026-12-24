@@ -1,32 +1,16 @@
 internal import Numeric
+import Product_Macro
 
 extension Foley {
+    @Memberwise
     public struct Puff: Sendable {
-        public var jet: Acoustics.Turbulence.Jet
-        public var peak: Velocity.Value<Double>
-        public var rise: Time.Duration.Value<Double>
-        public var fall: Time.Duration.Value<Double>
-        public var duration: Time.Duration.Value<Double>
-        public var air: Acoustics.Air
-        public var seed: UInt64
-
-        public init(
-            jet: Acoustics.Turbulence.Jet = Acoustics.Turbulence.Jet(diameter: Space.Physical.metres(0.008)),
-            peak: Velocity.Value<Double> = Velocity.amount(15),
-            rise: Time.Duration.Value<Double> = Time.Duration.seconds(0.03),
-            fall: Time.Duration.Value<Double> = Time.Duration.seconds(0.1),
-            duration: Time.Duration.Value<Double> = Time.Duration.seconds(0.4),
-            air: Acoustics.Air = .room,
-            seed: UInt64 = 0
-        ) {
-            self.jet = jet
-            self.peak = peak
-            self.rise = rise
-            self.fall = fall
-            self.duration = duration
-            self.air = air
-            self.seed = seed
-        }
+        public var jet: Acoustics.Turbulence.Jet = Acoustics.Turbulence.Jet(diameter: Space.Physical.metres(0.008))
+        public var peak: Velocity.Value<Double> = Velocity.amount(15)
+        public var rise: Time.Duration.Value<Double> = Time.Duration.seconds(0.03)
+        public var fall: Time.Duration.Value<Double> = Time.Duration.seconds(0.1)
+        public var duration: Time.Duration.Value<Double> = Time.Duration.seconds(0.4)
+        public var air: Acoustics.Air = .room
+        public var seed: UInt64 = 0
     }
 }
 

@@ -20,6 +20,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/pressure", branch: "main"),
         .package(url: "https://github.com/rule-codes/threefry", branch: "main"),
         .package(url: "https://github.com/rule-codes/velocity", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -43,6 +44,7 @@ let package = Package(
                 .product(name: "Pressure", package: "pressure"),
                 .product(name: "Threefry", package: "threefry"),
                 .product(name: "Velocity", package: "velocity"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .testTarget(

@@ -1,30 +1,16 @@
 internal import Numeric
+import Product_Macro
 internal import Threefry
 
 extension Foley {
+    @Memberwise
     public struct Swing: Sendable {
         public var bodies: [Acoustics.Turbulence.Body]
         public var peak: Velocity.Value<Double>
         public var duration: Time.Duration.Value<Double>
-        public var shape: Double
-        public var air: Acoustics.Air
-        public var seed: UInt64
-
-        public init(
-            bodies: [Acoustics.Turbulence.Body],
-            peak: Velocity.Value<Double>,
-            duration: Time.Duration.Value<Double>,
-            shape: Double = 2,
-            air: Acoustics.Air = .room,
-            seed: UInt64 = 0
-        ) {
-            self.bodies = bodies
-            self.peak = peak
-            self.duration = duration
-            self.shape = shape
-            self.air = air
-            self.seed = seed
-        }
+        public var shape: Double = 2
+        public var air: Acoustics.Air = .room
+        public var seed: UInt64 = 0
     }
 }
 
