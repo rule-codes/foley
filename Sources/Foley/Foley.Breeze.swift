@@ -32,3 +32,6 @@ extension Foley.Breeze {
         }
     }
 }
+
+extension Foley.Breeze: Swift.Equatable {}
+extension Foley.Breeze: Swift.Hashable {}
