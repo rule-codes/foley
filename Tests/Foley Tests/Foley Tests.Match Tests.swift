@@ -19,10 +19,10 @@ extension `Foley Tests` {
         #expect(abs(lowest / expected - 1) < 0.03, "\(lowest) Hz against \(expected) Hz")
     }
 
-    @Test func `The scrape sounds while the head is on the strip, the flare once it catches`() {
+    @Test func `The scrape sounds while the head is on the strip, the flare once it catches`() throws {
         let match = Self.match
         let count = Int(Foley.Match.length.underlying * Self.rate)
-        let scrape = match.scrape(count: count, interval: 1 / Self.rate, distance: Space.Physical.metres(1), seed: 0)
+        let scrape = try match.scrape(count: count, interval: 1 / Self.rate, distance: Space.Physical.metres(1), seed: 0)
         let flare = match.flare(count: count, interval: Self.interval, distance: Space.Physical.metres(1), seed: 0)
         let touch = Int(0.005 * Self.rate)
         let caught = Int(0.065 * Self.rate)
@@ -31,17 +31,17 @@ extension `Foley Tests` {
         #expect(Self.rms(scrape.suffix(Int(0.5 * Self.rate))) < 1e-6)
         #expect(flare.prefix(caught).allSatisfy { $0 == 0 })
         #expect(Self.rms(flare[caught...]) > 0)
-        let whole = match.pressures(interval: Self.interval).map(\.underlying)
+        let whole = try match.pressures(interval: Self.interval).map(\.underlying)
         #expect(whole.count == count)
         #expect(zip(whole, zip(scrape, flare)).allSatisfy { abs($0 - ($1.0 + $1.1)) < 1e-12 })
     }
 
-    @Test func `Twice the grains' slope scrapes 6 dB louder`() {
+    @Test func `Twice the grains' slope scrapes 6 dB louder`() throws {
         var steep = Self.match
         steep.slope = 2 * Self.match.slope
         let count = 4_800
-        let soft = Self.match.scrape(count: count, interval: 1 / Self.rate, distance: Space.Physical.metres(1), seed: 3)
-        let loud = steep.scrape(count: count, interval: 1 / Self.rate, distance: Space.Physical.metres(1), seed: 3)
+        let soft = try Self.match.scrape(count: count, interval: 1 / Self.rate, distance: Space.Physical.metres(1), seed: 3)
+        let loud = try steep.scrape(count: count, interval: 1 / Self.rate, distance: Space.Physical.metres(1), seed: 3)
         #expect(abs(20 * log10(Self.rms(loud) / Self.rms(soft)) - 20 * log10(2.0)) < 1e-9)
     }
 
@@ -54,10 +54,10 @@ extension `Foley Tests` {
         #expect(abs(match.release(at: Time.Duration.seconds(5)).underlying - 20) < 1e-6)
     }
 
-    @Test func `The same seed strikes the same match, another seed another`() {
-        let first = Self.match.pressures(interval: Self.interval, seed: 1)
-        let again = Self.match.pressures(interval: Self.interval, seed: 1)
-        let other = Self.match.pressures(interval: Self.interval, seed: 2)
+    @Test func `The same seed strikes the same match, another seed another`() throws {
+        let first = try Self.match.pressures(interval: Self.interval, seed: 1)
+        let again = try Self.match.pressures(interval: Self.interval, seed: 1)
+        let other = try Self.match.pressures(interval: Self.interval, seed: 2)
         #expect(first == again)
         #expect(first != other)
     }

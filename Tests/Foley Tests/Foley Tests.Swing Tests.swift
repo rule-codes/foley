@@ -18,10 +18,10 @@ extension `Foley Tests` {
         )
     }
 
-    @Test func `A swung stick whistles at its shedding frequency at the top of the swing`() {
+    @Test func `A swung stick whistles at its shedding frequency at the top of the swing`() throws {
         let swing = Self.swing(peak: 20)
         let rate = 48_000.0
-        let heard = swing.pressures(interval: Time.Duration.seconds(1 / rate)).map(\.underlying)
+        let heard = try swing.pressures(interval: Time.Duration.seconds(1 / rate)).map(\.underlying)
         #expect(heard.count == 24_000)
         #expect(heard.prefix(32).allSatisfy { abs($0) < 1e-12 })
         let middle = Array(heard[11_520..<12_480])
@@ -30,12 +30,12 @@ extension `Foley Tests` {
         #expect(abs(Double(crossings) - expected) <= 2, "\(crossings) cycles in 20 ms against \(expected)")
     }
 
-    @Test func `A swing twice as fast is eighteen decibels louder`() {
-        func top(_ peak: Double) -> Double {
-            let heard = Self.swing(peak: peak).pressures(interval: Time.Duration.seconds(1 / 48_000.0)).map(\.underlying)
+    @Test func `A swing twice as fast is eighteen decibels louder`() throws {
+        func top(_ peak: Double) throws -> Double {
+            let heard = try Self.swing(peak: peak).pressures(interval: Time.Duration.seconds(1 / 48_000.0)).map(\.underlying)
             return heard[11_000..<13_000].map(abs).max() ?? 0
         }
-        let gain = 20 * log10(top(20) / top(10))
+        let gain = try 20 * log10(top(20) / top(10))
         #expect(abs(gain - 18.06) < 0.5, "\(gain) dB")
     }
 }

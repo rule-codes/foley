@@ -7,6 +7,17 @@ extension Foley.Body {
 }
 
 extension Foley.Body.Preset {
+    static func solved(
+        _ preset: Result<Foley.Body, Acoustics.Plate.Error>
+    ) throws(Acoustics.Plate.Error) -> Foley.Body {
+        switch preset {
+        case .success(let body): return body
+        case .failure(let error): throw error
+        }
+    }
+}
+
+extension Foley.Body.Preset {
     static let floorboard = Result { () throws(Acoustics.Plate.Error) -> Foley.Body in
         try Foley.Body(
             length: Space.Physical.metres(1.2),

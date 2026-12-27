@@ -20,9 +20,9 @@ extension `Foley Tests` {
         #expect(Foley.Striker.frame.mass.underlying > Foley.Striker.foot(weight: 1).mass.underlying)
     }
 
-    @Test func `A strike is silent until its delay, then sounds`() {
+    @Test func `A strike is silent until its delay, then sounds`() throws {
         let body = Self.floorboard
-        let heard = body.pressures(
+        let heard = try body.pressures(
             body.trodden(weight: 0.5),
             after: Time.Duration.seconds(0.01),
             lasting: Time.Duration.seconds(0.05),
@@ -45,12 +45,12 @@ extension `Foley Tests` {
             count: 0
         )
 
-        #expect(body.struck(at: body.vertex(along: 0, across: 0), by: .frame, speed: Velocity.amount(1)).rings.isEmpty)
+        try #expect(body.struck(at: body.vertex(along: 0, across: 0), by: .frame, speed: Velocity.amount(1)).rings.isEmpty)
     }
 
-    @Test func `A stronger breeze is louder, and fades in and out`() {
-        let calm = Foley.Breeze(strength: 0).pressures(lasting: Time.Duration.seconds(0.5), interval: Self.interval).map(\.underlying)
-        let gale = Foley.Breeze(strength: 1).pressures(lasting: Time.Duration.seconds(0.5), interval: Self.interval).map(\.underlying)
+    @Test func `A stronger breeze is louder, and fades in and out`() throws {
+        let calm = try Foley.Breeze(strength: 0).pressures(lasting: Time.Duration.seconds(0.5), interval: Self.interval).map(\.underlying)
+        let gale = try Foley.Breeze(strength: 1).pressures(lasting: Time.Duration.seconds(0.5), interval: Self.interval).map(\.underlying)
 
         #expect(gale.count == 24_000)
         #expect(Self.rms(gale) > Self.rms(calm))

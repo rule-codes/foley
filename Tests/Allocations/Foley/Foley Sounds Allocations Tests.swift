@@ -8,7 +8,11 @@
         func `Foley.Breeze.pressures(lasting:interval:) makes its pressures`() {
             let breeze = Foley.Breeze(strength: 0.5, seed: 1)
             Self.record("Foley.Breeze.pressures(lasting:interval:)", expected: 32) {
-                Benchmark.consume(breeze.pressures(lasting: Time.Duration.seconds(0.01), interval: Time.Duration.seconds(1 / 48_000.0)))
+                do throws(Foley.Error) {
+                    try Benchmark.consume(breeze.pressures(lasting: Time.Duration.seconds(0.01), interval: Time.Duration.seconds(1 / 48_000.0)))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -23,7 +27,11 @@
                 Benchmark.consume(match.release(at: Time.Duration.seconds(0.1)))
             }
             Self.record("Foley.Match.pressures(interval:distance:seed:)", expected: 17) {
-                Benchmark.consume(match.pressures(interval: Time.Duration.seconds(1 / 8_000.0)))
+                do throws(Foley.Error) {
+                    try Benchmark.consume(match.pressures(interval: Time.Duration.seconds(1 / 8_000.0)))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -34,7 +42,11 @@
                 Benchmark.consume(puff.speed(at: Time.Duration.seconds(0.005)))
             }
             Self.record("Foley.Puff.pressures(interval:distance:)", expected: 3) {
-                Benchmark.consume(puff.pressures(interval: Time.Duration.seconds(1 / 48_000.0)))
+                do throws(Foley.Error) {
+                    try Benchmark.consume(puff.pressures(interval: Time.Duration.seconds(1 / 48_000.0)))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -42,7 +54,11 @@
         func `Foley.Step.pressures(interval:distance:) makes its pressures`() {
             let step = Foley.Step(weight: 0.5)
             Self.record("Foley.Step.pressures(interval:distance:)", expected: 6) {
-                Benchmark.consume(step.pressures(interval: Time.Duration.seconds(1 / 8_000.0)))
+                do throws(Foley.Error) {
+                    try Benchmark.consume(step.pressures(interval: Time.Duration.seconds(1 / 8_000.0)))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -63,7 +79,11 @@
                 Benchmark.consume(swing.speed(at: Time.Duration.seconds(0.005)))
             }
             Self.record("Foley.Swing.pressures(interval:)", expected: 4) {
-                Benchmark.consume(swing.pressures(interval: Time.Duration.seconds(1 / 48_000.0)))
+                do throws(Foley.Error) {
+                    try Benchmark.consume(swing.pressures(interval: Time.Duration.seconds(1 / 48_000.0)))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
     }

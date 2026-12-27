@@ -20,7 +20,7 @@ extension Foley {
 
 extension Foley.Match {
     public init() throws(Acoustics.Plate.Error) {
-        try self.init(box: Foley.Body.Preset.matchbox.get())
+        try self.init(box: Foley.Body.Preset.solved(Foley.Body.Preset.matchbox))
     }
 
     public init(box: Foley.Body) {
@@ -47,17 +47,11 @@ extension Foley.Match {
         interval: Time.Duration.Value<Double>,
         distance: Space::Space.Length<Space.Physical, Double> = Space.Physical.metres(1),
         seed: UInt64 = 0
-    ) -> [Pressure.Value<Double>] {
-        let dt = interval.underlying
-        let count = Int((Self.length.underlying / dt).rounded(.up))
-        var out = scrape(count: count, interval: dt, distance: distance, seed: seed)
-        let flare = self.flare(count: count, interval: interval, distance: distance, seed: seed)
-        var index = 0
-        while index < count {
-            out[index] += flare[index]
-            index += 1
-        }
-        return out.map { Pressure.pascals($0) }
+    ) throws(Foley.Error) -> [Pressure.Value<Double>] {
+        let count = try Foley.samples(Self.length, every: interval)
+        let scrape = try scrape(count: count, interval: interval.underlying, distance: distance, seed: seed)
+        let flare = flare(count: count, interval: interval, distance: distance, seed: seed)
+        return zip(scrape, flare).map { Pressure.pascals($0 + $1) }
     }
 }
 
@@ -70,26 +64,28 @@ extension Foley.Match {
         interval dt: Double,
         distance: Space::Space.Length<Space.Physical, Double>,
         seed: UInt64
-    ) -> [Double] {
+    ) throws(Foley.Error) -> [Double] {
         var draws = Threefry.Generator(key: Threefry.Key(seed: seed), stream: 0x6D61_7463)
         let v = speed.underlying
         let mean = spacing.underlying / v
+        guard mean > 0 else { throw .spacing }
         let duration = stroke.underlying
-        var hits: [(time: Double, impulse: Double, vertex: Int)] = []
+        let heard = Swift.min(duration, Double(count) * dt)
+        var hits: [(time: Double, impulse: Double, vertex: Ordinal)] = []
         var t = -mean * Double.math.log(1 - draws.unit(as: Double.self))
-        while t < duration {
+        while t < heard {
             let share = t / duration
             let pressed = Double.math.sin(Double.pi * share)
             let lift = slope * -Double.math.log(1 - draws.unit(as: Double.self))
             let impulse = 2 * head.underlying * v * lift * pressed
-            hits.append((touch + t, impulse, Int(bitPattern: box.vertex(along: 0.05 + 0.9 * share, across: 0.5))))
+            hits.append((touch + t, impulse, try box.vertex(along: 0.05 + 0.9 * share, across: 0.5)))
             t += -mean * Double.math.log(1 - draws.unit(as: Double.self))
         }
         var out = [Double](repeating: 0, count: count)
         let eta = box.material.loss.underlying
         for mode in box.modes {
             let f = mode.frequency.underlying
-            guard f > 20, f * dt < 0.5 else { continue }
+            guard Foley.hears(f, every: dt) else { continue }
             let omega = 2 * Double.pi * f
             let sigma = Double.pi * f * (eta + box.radiation(mode))
             let g = box.gain(mode, at: distance) / mode.mass.underlying
@@ -99,13 +95,12 @@ extension Foley.Match {
             var zr = 0.0
             var zi = 0.0
             var next = 0
-            var index = 0
-            while index < count {
+            for index in out.indices {
                 (zr, zi) = (zr * tr - zi * ti, zr * ti + zi * tr)
                 let now = Double(index) * dt
                 while next < hits.count, hits[next].time <= now {
                     let hit = hits[next]
-                    let shape = hit.vertex < mode.shape.count ? mode.shape[hit.vertex] : 0
+                    let shape = Foley.Body.reach(of: mode, at: hit.vertex)
                     let late = now - hit.time
                     let decay = Double.math.exp(-sigma * late)
                     let amplitude = g * hit.impulse * shape * decay
@@ -114,7 +109,6 @@ extension Foley.Match {
                     next += 1
                 }
                 out[index] += zr
-                index += 1
             }
         }
         return out

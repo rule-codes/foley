@@ -43,12 +43,12 @@ extension Foley.Step {
     public func pressures(
         interval: Time.Duration.Value<Double>,
         distance: Space::Space.Length<Space.Physical, Double> = Space.Physical.metres(1)
-    ) -> [Pressure.Value<Double>] {
+    ) throws(Foley.Error) -> [Pressure.Value<Double>] {
         let dt = interval.underlying
-        let count = Int((Self.length.underlying / dt).rounded(.up))
+        let count = try Foley.samples(Self.length, every: interval)
         let landing = landing(count: count, interval: dt, distance: distance.underlying)
         var out = landing.pressures
-        knock(into: &out, depths: landing.depths, speeds: landing.speeds, interval: dt, distance: distance.underlying)
+        try knock(into: &out, depths: landing.depths, speeds: landing.speeds, interval: dt, distance: distance.underlying)
         return out.map { Pressure.pascals($0) }
     }
 
@@ -88,11 +88,13 @@ extension Foley.Step {
         var soilAt = 0.0
         var soilSpeed = 0.0
         var footAcceleration = 0.0
-        var pressures = [Double](repeating: 0, count: count)
-        var depths = [Double](repeating: 0, count: count)
-        var speeds = [Double](repeating: 0, count: count)
-        var index = 0
-        while index < count {
+        var pressures: [Double] = []
+        var depths: [Double] = []
+        var speeds: [Double] = []
+        pressures.reserveCapacity(count)
+        depths.reserveCapacity(count)
+        speeds.reserveCapacity(count)
+        while pressures.count < count {
             let soilBefore = soilSpeed
             let footBefore = footAcceleration
             var step = 0
@@ -116,60 +118,59 @@ extension Foley.Step {
                 acceleration: (footAcceleration + footBefore) / 2,
                 jerk: (footAcceleration - footBefore) / dt
             )
-            pressures[index] = piston + 2 * body
-            depths[index] = Swift.max(footAt - soilAt, 0)
-            speeds[index] = Swift.max(footSpeed - soilSpeed, 0)
-            index += 1
+            pressures.append(piston + 2 * body)
+            depths.append(Swift.max(footAt - soilAt, 0))
+            speeds.append(Swift.max(footSpeed - soilSpeed, 0))
         }
         return (pressures, depths, speeds)
     }
 
-    static func first(of reach: [Double], minimum height: Double) -> Int? {
-        var low = 0
-        var high = reach.count
-        while low < high {
-            let middle = (low + high) / 2
-            if reach[middle] >= height { high = middle } else { low = middle + 1 }
+    static func reach(depths: [Double], speeds: [Double]) -> [Reach] {
+        var reach: [Reach] = []
+        reach.reserveCapacity(depths.count)
+        var deepest = 0.0
+        var before = 0.0
+        for (index, (depth, speed)) in zip(depths, speeds).enumerated() {
+            if depth > deepest {
+                deepest = depth
+                reach.append(Reach(index: index, depth: depth, before: before, speed: speed))
+            }
+            before = depth
         }
-        return low < reach.count ? low : nil
+        return reach
     }
 
-    func knock(into out: inout [Double], depths: [Double], speeds: [Double], interval dt: Double, distance r: Double) {
-        let deepest = depths.reduce(0, Swift.max)
-        guard deepest > 0 else { return }
-        let count = ground.fewest + Int((Double(ground.most - ground.fewest) * weight).rounded())
+    func knock(into out: inout [Double], depths: [Double], speeds: [Double], interval dt: Double, distance r: Double) throws(Foley.Error) {
+        let reach = Self.reach(depths: depths, speeds: speeds)
+        guard let deepest = reach.last?.depth else { return }
+        let fewest = Double(UInt(ground.fewest))
+        let grains = fewest + ((Double(UInt(ground.most)) - fewest) * weight).rounded()
+        guard let count = Int(exactly: grains) else { throw .grains }
         var draws = Threefry.Generator(key: Threefry.Key(seed: seed), stream: 0x6772_6974)
         let ratio = ground.largest.underlying / ground.smallest.underlying
         let modulus = ground.elastic.contact(with: ground.elastic).underlying
-        var deepestSoFar = 0.0
-        let reach = depths.map { depth -> Double in
-            deepestSoFar = Swift.max(deepestSoFar, depth)
-            return deepestSoFar
-        }
         var grain = 0
         while grain < count {
             let b = ground.smallest.underlying * Double.math.pow(ratio, draws.unit(as: Double.self))
             let height = deepest * draws.unit(as: Double.self)
             let cosine = 2 * draws.unit(as: Double.self) - 1
             grain += 1
-            guard let reached = Self.first(of: reach, minimum: height) else { continue }
-            let u = speeds[reached]
-            guard u > 0 else { continue }
+            guard let landed = reach.first(where: { $0.depth >= height }), landed.speed > 0 else { continue }
+            let u = landed.speed
             let mass = ground.stone.underlying * 4 / 3 * Double.pi * b * b * b
             let squeeze = Double.math.pow(15 * (mass / 2) * u * u / (16 * modulus * (b / 2).squareRoot()), 0.4)
             let tau = Swift.max(2.94 * squeeze / u, 2 * dt)
-            let before = reached > 0 ? depths[reached - 1] : 0
-            let share = depths[reached] > before ? (height - before) / (depths[reached] - before) : 1
-            let start = (Double(reached) + Swift.min(Swift.max(share, 0), 1)) * dt
+            let share = (height - landed.before) / (landed.depth - landed.before)
+            let start = (Double(landed.index) + share) * dt
             func speed(_ t: Double) -> Double {
                 t <= 0 ? 0 : t >= tau ? -u : -u * (1 - Double.math.cos(Double.pi * t / tau)) / 2
             }
             func acceleration(_ t: Double) -> Double {
                 t <= 0 || t >= tau ? 0 : -Double.pi * u / (2 * tau) * Double.math.sin(Double.pi * t / tau)
             }
-            var index = Int(start / dt)
-            let last = Swift.min(out.count, index + Int((tau / dt).rounded(.up)) + 2)
-            while index < last {
+            let end = Swift.min(Double(out.count), Double(landed.index) + (tau / dt).rounded(.up) + 3)
+            var index = landed.index
+            while index >= 0, index < out.count, Double(index) < end {
                 let t0 = Double(index) * dt - start
                 let t1 = t0 + dt
                 out[index] += Self.sphere(
@@ -180,7 +181,7 @@ extension Foley.Step {
                     acceleration: (speed(t1) - speed(t0)) / dt,
                     jerk: (acceleration(t1) - acceleration(t0)) / dt
                 )
-                index += 1
+                index &+= 1
             }
         }
     }

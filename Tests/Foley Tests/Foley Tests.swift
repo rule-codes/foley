@@ -30,21 +30,21 @@ extension `Foley Tests` {
 }
 
 extension `Foley Tests` {
-    @Test func `A small hard ball on a thick door is in contact for Hertz's time`() {
+    @Test func `A small hard ball on a thick door is in contact for Hertz's time`() throws {
         let ball = Foley.Striker.part(of: .steel, mass: Mass.kilograms(0.01), radius: Space.Physical.metres(0.007))
         let body = Self.door
-        let strike = body.struck(at: body.vertex(along: 0.5, across: 0.5), by: ball, speed: Velocity.amount(1))
+        let strike = try body.struck(at: body.vertex(along: 0.5, across: 0.5), by: ball, speed: Velocity.amount(1))
         let modulus = ball.elastic.contact(with: body.material.elastic).underlying
         let deepest = pow(15 * 0.01 * 1 / (16 * modulus * 0.007.squareRoot()), 0.4)
         let hertz = 2.94 * deepest / 1
         #expect(abs(strike.duration.underlying / hertz - 1) < 0.1, "\(strike.duration.underlying) against \(hertz)")
     }
 
-    @Test func `A strike leaves the modes no more energy than the striker brought`() {
+    @Test func `A strike leaves the modes no more energy than the striker brought`() throws {
         for weight in [0.0, 0.5, 1.0] {
             let foot = Foley.Striker.foot(weight: weight)
             let body = Self.floorboard
-            let strike = body.struck(at: body.vertex(along: 0.4, across: 0.5), by: foot, speed: Velocity.amount(0.5))
+            let strike = try body.struck(at: body.vertex(along: 0.4, across: 0.5), by: foot, speed: Velocity.amount(0.5))
             let brought = 0.5 * foot.mass.underlying * 0.25
             let left = Self.energy(strike, on: body)
             #expect(left > 0)
@@ -69,15 +69,15 @@ extension `Foley Tests` {
         }
     }
 
-    @Test func `A heavier footfall on the boards is louder, and silent before it lands`() {
+    @Test func `A heavier footfall on the boards is louder, and silent before it lands`() throws {
         let body = Self.floorboard
         let interval = Time.Duration.seconds(1 / 48_000.0)
-        func heard(_ weight: Double) -> [Double] {
-            let strike = body.struck(at: body.vertex(along: 0.4, across: 0.5), by: .foot(weight: weight), speed: Velocity.amount(0.5))
-            return body.pressures([(Time.Duration.seconds(0.01), strike)], count: 9_600, interval: interval).map(\.underlying)
+        func heard(_ weight: Double) throws -> [Double] {
+            let strike = try body.struck(at: body.vertex(along: 0.4, across: 0.5), by: .foot(weight: weight), speed: Velocity.amount(0.5))
+            return try body.pressures([(Time.Duration.seconds(0.01), strike)], count: 9_600, interval: interval).map(\.underlying)
         }
-        let cat = heard(0)
-        let donkey = heard(1)
+        let cat = try heard(0)
+        let donkey = try heard(1)
         #expect(cat.prefix(480).allSatisfy { $0 == 0 })
         #expect(cat.allSatisfy { $0.isFinite } && donkey.allSatisfy { $0.isFinite })
         func rms(_ x: [Double]) -> Double { (x.reduce(0) { $0 + $1 * $1 } / Double(x.count)).squareRoot() }

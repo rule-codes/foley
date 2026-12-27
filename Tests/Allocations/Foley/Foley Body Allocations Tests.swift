@@ -27,7 +27,7 @@
         @Test
         func `Foley.Body.bar(of:length:aspect:ringing:count:) solves its modes twice`() {
             Self.record("Foley.Body.bar(of:length:aspect:ringing:count:)", expected: 43722) {
-                do throws(Acoustics.Plate.Error) {
+                do throws(Foley.Error) {
                     let bar = try Foley.Body.bar(
                         of: .steel,
                         length: Space.Physical.metres(0.3),
@@ -46,7 +46,11 @@
             let door = try Foley.Body.door()
             let mode = try #require(door.modes.last)
             Self.record("Foley.Body.vertex(along:across:)", expected: 0) {
-                Benchmark.consume(door.vertex(along: 0.5, across: 0.5))
+                do throws(Foley.Error) {
+                    try Benchmark.consume(door.vertex(along: 0.5, across: 0.5))
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("Foley.Body.mass", expected: 0) {
                 Benchmark.consume(door.mass)
@@ -65,8 +69,9 @@
         @Test
         func `Foley.Body's strikes`() throws {
             let door = try Foley.Body.door()
+            let middle = try door.vertex(along: 0.5, across: 0.5)
             Self.record("Foley.Body.struck(at:by:speed:)", expected: 2324) {
-                Benchmark.consume(door.struck(at: door.vertex(along: 0.5, across: 0.5), by: .frame, speed: Velocity.amount(1)))
+                Benchmark.consume(door.struck(at: middle, by: .frame, speed: Velocity.amount(1)))
             }
             Self.record("Foley.Body.slammed()", expected: 1384) {
                 Benchmark.consume(door.slammed())
@@ -82,12 +87,20 @@
             let strike = door.slammed()
             let strikes = [(time: Time.Duration.seconds(0.0), strike: strike)]
             Self.record("Foley.Body.pressures(_:count:interval:distance:)", expected: 2) {
-                Benchmark.consume(door.pressures(strikes, count: 480, interval: Time.Duration.seconds(1 / 48_000.0)))
+                do throws(Foley.Error) {
+                    try Benchmark.consume(door.pressures(strikes, count: 480, interval: Time.Duration.seconds(1 / 48_000.0)))
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("Foley.Body.pressures(_:after:lasting:interval:)", expected: 3) {
-                Benchmark.consume(
-                    door.pressures(strike, lasting: Time.Duration.seconds(0.01), interval: Time.Duration.seconds(1 / 48_000.0))
-                )
+                do throws(Foley.Error) {
+                    Benchmark.consume(
+                        try door.pressures(strike, lasting: Time.Duration.seconds(0.01), interval: Time.Duration.seconds(1 / 48_000.0))
+                    )
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
     }

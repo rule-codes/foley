@@ -8,9 +8,9 @@ extension Foley {
         public let width: Space::Space.Length<Space.Physical, Double>
         public let thickness: Space::Space.Length<Space.Physical, Double>
         public let material: Material
-        public let faces: Int
-        public let columns: Int
-        public let rows: Int
+        public let faces: Cardinal
+        public let columns: UInt16
+        public let rows: UInt16
         public let air: Acoustics.Air
         public let modes: [Acoustics.Plate.Mode]
 
@@ -21,7 +21,7 @@ extension Foley {
             material: Material,
             edge: Acoustics.Plate.Edge,
             faces: Cardinal = 2,
-            cells: (columns: Int, rows: Int),
+            cells: (columns: UInt16, rows: UInt16),
             count: Cardinal,
             air: Acoustics.Air = .room
         ) throws(Acoustics.Plate.Error) {
@@ -29,29 +29,40 @@ extension Foley {
             self.width = width
             self.thickness = thickness
             self.material = material
-            self.faces = Int(bitPattern: faces)
+            self.faces = faces
             self.columns = cells.columns
             self.rows = cells.rows
             self.air = air
             let a = length.underlying
             let b = width.underlying
-            let mesh = Mesh<Point<2, Double>>(columns: Cardinal(UInt(cells.columns)), rows: Cardinal(UInt(cells.rows))) { column, row in
+            let mesh = Mesh<Point<2, Double>>(columns: Cardinal(cells.columns), rows: Cardinal(cells.rows)) { column, row in
                 Point<2, Double>(
                     x: a * Double(Int(bitPattern: column)) / Double(cells.columns),
                     y: b * Double(Int(bitPattern: row)) / Double(cells.rows)
                 )
             }
             let plate = Acoustics.Plate(mesh: mesh, thickness: thickness, material: material.plate, edge: edge)
-            self.modes = try Acoustics.Plate.Modes(plate, count: Cardinal(UInt(Int(bitPattern: count))), air: air).elements
+            self.modes = try Acoustics.Plate.Modes(plate, count: count, air: air).elements
         }
     }
 }
 
 extension Foley.Body {
-    public func vertex(along: Double, across: Double) -> Ordinal {
-        let column = Int((Swift.min(Swift.max(along, 0), 1) * Double(columns)).rounded())
-        let row = Int((Swift.min(Swift.max(across, 0), 1) * Double(rows)).rounded())
-        return Ordinal(UInt(row * (columns + 1) + column))
+    public func vertex(along: Double, across: Double) throws(Foley.Error) -> Ordinal {
+        guard
+            let column = UInt16(exactly: (Swift.min(Swift.max(along, 0), 1) * Double(columns)).rounded()),
+            let row = UInt16(exactly: (Swift.min(Swift.max(across, 0), 1) * Double(rows)).rounded())
+        else { throw .place }
+        return vertex(column: column, row: row)
+    }
+
+    func vertex(column: UInt16, row: UInt16) -> Ordinal {
+        Ordinal(UInt(row) * (UInt(columns) + 1) + UInt(column))
+    }
+
+    static func reach(of mode: Acoustics.Plate.Mode, at vertex: Ordinal) -> Double {
+        guard let index = Int(exactly: vertex), index < mode.shape.count else { return 0 }
+        return mode.shape[index]
     }
 
     public var mass: Mass.Value<Double> {
@@ -63,7 +74,6 @@ extension Foley.Body {
         by striker: Foley.Striker,
         speed: Velocity.Value<Double>
     ) -> Foley.Strike {
-        let vertex = Int(bitPattern: vertex)
         let contact = Contact.hertz(radius: striker.radius, between: striker.elastic, and: material.elastic)
         let body = mass.underlying
         let m = striker.mass.underlying * body / (striker.mass.underlying + body)
@@ -71,13 +81,13 @@ extension Foley.Body {
         let modulus = striker.elastic.contact(with: material.elastic).underlying
         let deepest = Double.math.pow(15 * m * v * v / (16 * modulus * striker.radius.underlying.squareRoot()), 0.4)
         let highest = modes.lazy.map { $0.frequency.underlying }.max() ?? 0
-        let dt = Swift.min(2.94 * deepest / v / 400, highest > 0 ? 0.02 / highest : .infinity)
+        let dt = Swift.min(2.94 * deepest / v / 400, 0.02 / highest)
         let resonances = modes.map { mode in
             Acoustics.Resonator.Mode(
                 frequency: Frequency.hertz(Swift.max(mode.frequency.underlying, 0)),
                 decay: Decay.amount(0),
                 mass: mode.mass,
-                reach: vertex < mode.shape.count ? mode.shape[vertex] : 0
+                reach: Self.reach(of: mode, at: vertex)
             )
         }
         var resonator = Acoustics.Resonator(resonances, every: Time.Duration.amount(dt))
@@ -94,9 +104,10 @@ extension Foley.Body {
             if resonator.touching { pressed = true } else if pressed { break }
         }
         let t = Double(steps) * dt
-        let rings = modes.indices.map { index -> Complex.Number<Double> in
-            let omega = 2 * Double.pi * Swift.max(modes[index].frequency.underlying, 0)
-            let speed = Complex.Number((now[index] - before[index]) / dt, omega * now[index])
+        let rings = zip(modes, zip(before, now)).map { mode, moved -> Complex.Number<Double> in
+            let (before, now) = moved
+            let omega = 2 * Double.pi * Swift.max(mode.frequency.underlying, 0)
+            let speed = Complex.Number((now - before) / dt, omega * now)
             return speed * Complex.Number(Double.math.cos(omega * t), -Double.math.sin(omega * t))
         }
         return Foley.Strike(duration: Time.Duration.amount(t), rings: rings)
@@ -107,13 +118,13 @@ extension Foley.Body {
     public func radiation(_ mode: Acoustics.Plate.Mode) -> Double {
         let omega = 2 * Double.pi * mode.frequency.underlying
         let surface = material.plate.density.underlying * thickness.underlying
-        return Double(faces) * air.density.underlying * air.speed.underlying * mode.efficiency / (omega * surface)
+        return Double(UInt(faces)) * air.density.underlying * air.speed.underlying * mode.efficiency / (omega * surface)
     }
 
     public func gain(_ mode: Acoustics.Plate.Mode, at distance: Space::Space.Length<Space.Physical, Double>) -> Double {
         let rc = air.density.underlying * air.speed.underlying
         let surface = material.plate.density.underlying * thickness.underlying
-        let share = Double(faces) * mode.efficiency * mode.mass.underlying / (4 * Double.pi * surface)
+        let share = Double(UInt(faces)) * mode.efficiency * mode.mass.underlying / (4 * Double.pi * surface)
         return rc * share.squareRoot() / distance.underlying
     }
 
@@ -122,18 +133,21 @@ extension Foley.Body {
         count: Cardinal,
         interval: Time.Duration.Value<Double>,
         distance: Space::Space.Length<Space.Physical, Double> = Space.Physical.metres(1)
-    ) -> [Pressure.Value<Double>] {
-        let count = Int(bitPattern: count)
+    ) throws(Foley.Error) -> [Pressure.Value<Double>] {
+        guard let count = Int(exactly: count) else { throw .count }
+        guard interval.underlying > 0 else { throw .interval }
+        guard strikes.allSatisfy({ $0.time.underlying.isFinite }) else { throw .time }
         let dt = interval.underlying
         let eta = material.loss.underlying
         var out = [Double](repeating: 0, count: count)
         for (index, mode) in modes.enumerated() {
             let f = mode.frequency.underlying
-            guard f > 20, f * dt < 0.5 else { continue }
+            guard Foley.hears(f, every: dt) else { continue }
             let omega = 2 * Double.pi * f
             let sigma = Double.pi * f * (eta + radiation(mode))
             let g = gain(mode, at: distance)
             for (time, strike) in strikes {
+                guard index < strike.rings.count else { throw .rings }
                 let ring = strike.rings[index]
                 Self.ring(into: &out, from: time.underlying, amplitude: Complex.Number(g * ring.real.value, g * ring.imaginary.value), omega: omega, sigma: sigma, step: dt)
             }
@@ -149,11 +163,12 @@ extension Foley.Body {
         sigma: Double,
         step dt: Double
     ) {
-        let count = out.count
-        let start = Swift.max(Int((time / dt).rounded(.up)), 0)
-        guard start < count, sigma > 0 else { return }
-        let offset = Double(start) * dt - time
-        let length = Swift.min(count - start, Int((120 / 8.686 / sigma) / dt) + 1)
+        let first = Swift.max((time / dt).rounded(.up), 0)
+        let count = Double(out.count)
+        guard sigma > 0 else { return }
+        let lasting = ((120 / 8.686 / sigma) / dt).rounded(.down) + 1
+        guard let start = Int(exactly: first), let end = Int(exactly: Swift.min(first + lasting, count)) else { return }
+        let offset = first * dt - time
         let decay = Double.math.exp(-sigma * offset)
         let c0 = Double.math.cos(omega * offset)
         let s0 = Double.math.sin(omega * offset)
@@ -162,22 +177,22 @@ extension Foley.Body {
         let fade = Double.math.exp(-sigma * dt)
         let tr = fade * Double.math.cos(omega * dt)
         let ti = fade * Double.math.sin(omega * dt)
-        var j = 0
-        while j < length {
-            out[start + j] += zr
+        var position = start
+        while position >= 0, position < out.count, position < end {
+            out[position] += zr
             (zr, zi) = (zr * tr - zi * ti, zr * ti + zi * tr)
-            j += 1
+            position &+= 1
         }
     }
 }
 
 extension Foley.Body {
     public static func floorboard() throws(Acoustics.Plate.Error) -> Self {
-        try Preset.floorboard.get()
+        try Preset.solved(Preset.floorboard)
     }
 
     public static func door() throws(Acoustics.Plate.Error) -> Self {
-        try Preset.door.get()
+        try Preset.solved(Preset.door)
     }
 
     public static func bar(
@@ -186,23 +201,27 @@ extension Foley.Body {
         aspect: Double = 1.0 / 6,
         ringing frequency: Frequency.Value<Double>,
         count: Cardinal = 16
-    ) throws(Acoustics.Plate.Error) -> Self {
-        let columns = aspect < 0.5 ? 18 : 10
-        let rows = Swift.max(Int((Double(columns) * aspect).rounded()), 2)
-        func solved(_ thickness: Double) throws(Acoustics.Plate.Error) -> Self {
-            try Self(
-                length: length,
-                width: Space.Physical.metres(length.underlying * aspect),
-                thickness: Space.Physical.metres(thickness),
-                material: material,
-                edge: .free,
-                cells: (columns: columns, rows: rows),
-                count: count + 3
-            )
+    ) throws(Foley.Error) -> Self {
+        let columns: UInt16 = aspect < 0.5 ? 18 : 10
+        guard let rows = UInt16(exactly: Swift.max((Double(columns) * aspect).rounded(), 2)) else { throw .aspect }
+        func solved(_ thickness: Double) throws(Foley.Error) -> Self {
+            do throws(Acoustics.Plate.Error) {
+                return try Self(
+                    length: length,
+                    width: Space.Physical.metres(length.underlying * aspect),
+                    thickness: Space.Physical.metres(thickness),
+                    material: material,
+                    edge: .free,
+                    cells: (columns: columns, rows: rows),
+                    count: count.add.saturating(3)
+                )
+            } catch {
+                throw .plate(error)
+            }
         }
         let trial = 0.001 * length.underlying
         let first = try solved(trial)
-        guard let lowest = first.bending.first?.frequency.underlying, lowest > 0 else { return first }
+        guard let lowest = first.bending.first?.frequency.underlying else { return first }
         return try solved(trial * frequency.underlying / lowest)
     }
 
@@ -215,16 +234,21 @@ extension Foley.Body {
         after delay: Time.Duration.Value<Double> = Time.Duration.seconds(0),
         lasting duration: Time.Duration.Value<Double>,
         interval: Time.Duration.Value<Double>
-    ) -> [Pressure.Value<Double>] {
-        pressures([(time: delay, strike: strike)], count: Cardinal(UInt(duration.underlying / interval.underlying)), interval: interval)
+    ) throws(Foley.Error) -> [Pressure.Value<Double>] {
+        let count = try Foley.samples(duration, every: interval, rounded: .down)
+        return try pressures([(time: delay, strike: strike)], count: Cardinal(UInt(bitPattern: count)), interval: interval)
+    }
+
+    static func tread(_ columns: UInt16) -> UInt16 {
+        columns / 5 * 2 + (columns % 5 * 4 + 5) / 10
     }
 
     public func slammed() -> Foley.Strike {
-        struck(at: vertex(along: 0.5, across: 1), by: .frame, speed: Velocity.amount(1.5))
+        struck(at: vertex(column: columns / 2 + columns % 2, row: rows), by: .frame, speed: Velocity.amount(1.5))
     }
 
     public func trodden(weight: Double) -> Foley.Strike {
-        struck(at: vertex(along: 0.4, across: 0.5), by: .foot(weight: weight), speed: Velocity.amount(0.5))
+        struck(at: vertex(column: Self.tread(columns), row: rows / 2 + rows % 2), by: .foot(weight: weight), speed: Velocity.amount(0.5))
     }
 }
 

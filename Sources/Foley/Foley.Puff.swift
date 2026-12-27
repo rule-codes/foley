@@ -29,9 +29,9 @@ extension Foley.Puff {
     public func pressures(
         interval: Time.Duration.Value<Double>,
         distance: Space::Space.Length<Space.Physical, Double> = Space.Physical.metres(1)
-    ) -> [Pressure.Value<Double>] {
+    ) throws(Foley.Error) -> [Pressure.Value<Double>] {
         let dt = interval.underlying
-        let count = Swift.max(Int((duration.underlying / dt).rounded(.up)), 0)
+        let count = try Foley.samples(duration, every: interval)
         let speeds = (0..<count).map { speed(at: Time.Duration.seconds((Double($0) + 0.5) * dt)) }
         return jet.pressures(speeds: speeds, interval: interval, air: air, distance: distance, seed: seed)
     }

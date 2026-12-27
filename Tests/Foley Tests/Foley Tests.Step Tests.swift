@@ -13,9 +13,9 @@ extension `Foley Tests` {
 }
 
 extension `Foley Tests` {
-    @Test func `A step is silent until the foot touches and has died away by its end`() {
+    @Test func `A step is silent until the foot touches and has died away by its end`() throws {
         for weight in [0.0, 0.5, 1.0] {
-            let heard = Foley.Step(weight: weight).pressures(interval: Self.interval).map(\.underlying)
+            let heard = try Foley.Step(weight: weight).pressures(interval: Self.interval).map(\.underlying)
             #expect(heard.count == 12_000)
             #expect(heard.prefix(Int(0.005 * Self.rate) - 1).allSatisfy { $0 == 0 })
             #expect(Self.rms(heard) > 0)
@@ -23,9 +23,9 @@ extension `Foley Tests` {
         }
     }
 
-    @Test func `A heavier foot lands louder on the road`() {
-        let light = Self.rms(Foley.Step(weight: 0).pressures(interval: Self.interval).map(\.underlying))
-        let heavy = Self.rms(Foley.Step(weight: 1).pressures(interval: Self.interval).map(\.underlying))
+    @Test func `A heavier foot lands louder on the road`() throws {
+        let light = try Self.rms(Foley.Step(weight: 0).pressures(interval: Self.interval).map(\.underlying))
+        let heavy = try Self.rms(Foley.Step(weight: 1).pressures(interval: Self.interval).map(\.underlying))
         #expect(20 * log10(heavy / light) > 6, "\(20 * log10(heavy / light)) dB")
     }
 
@@ -42,7 +42,7 @@ extension `Foley Tests` {
         #expect(Double(touching) * dt < 2 * hertz, "\(Double(touching) * dt) s against \(hertz) s")
     }
 
-    @Test func `A knocked grain's sound integrates to its change of speed`() {
+    @Test func `A knocked grain's sound integrates to its change of speed`() throws {
         var ground = Foley.Ground.road
         ground.smallest = Space.Physical.metres(0.002)
         ground.largest = Space.Physical.metres(0.002)
@@ -52,17 +52,17 @@ extension `Foley Tests` {
         let depths = (0..<4_800).map { Double($0) * 1e-6 }
         let speeds = [Double](repeating: 0.4, count: 4_800)
         var out = [Double](repeating: 0, count: 4_800)
-        step.knock(into: &out, depths: depths, speeds: speeds, interval: 1 / Self.rate, distance: 1)
+        try step.knock(into: &out, depths: depths, speeds: speeds, interval: 1 / Self.rate, distance: 1)
         let integral = out.reduce(0, +) / Self.rate
         let bound = 1.204 * 0.008 * 1e-6 * 0.4 / 2
         #expect(abs(integral) <= bound * (1 + 1e-9))
         #expect(Self.rms(out) > 0)
     }
 
-    @Test func `The same seed treads the same grit, another seed other grit`() {
-        let first = Foley.Step(weight: 0.5, seed: 1).pressures(interval: Self.interval)
-        let again = Foley.Step(weight: 0.5, seed: 1).pressures(interval: Self.interval)
-        let other = Foley.Step(weight: 0.5, seed: 2).pressures(interval: Self.interval)
+    @Test func `The same seed treads the same grit, another seed other grit`() throws {
+        let first = try Foley.Step(weight: 0.5, seed: 1).pressures(interval: Self.interval)
+        let again = try Foley.Step(weight: 0.5, seed: 1).pressures(interval: Self.interval)
+        let other = try Foley.Step(weight: 0.5, seed: 2).pressures(interval: Self.interval)
         #expect(first == again)
         #expect(first != other)
     }

@@ -12,9 +12,9 @@ extension `Foley Tests` {
         #expect(puff.speed(at: Time.Duration.seconds(0.4)).underlying == 0)
     }
 
-    @Test func `At its peak a puff is as loud as Lighthill's jet`() {
+    @Test func `At its peak a puff is as loud as Lighthill's jet`() throws {
         let puff = Foley.Puff()
-        let heard = puff.pressures(interval: Self.interval).map(\.underlying)
+        let heard = try puff.pressures(interval: Self.interval).map(\.underlying)
         #expect(heard.count == 19_200)
         let window = heard[Int(0.02 * Self.rate)..<Int(0.05 * Self.rate)]
         let speeds = stride(from: 0.02, to: 0.05, by: 1 / Self.rate).map { puff.speed(at: Time.Duration.seconds($0)) }
@@ -24,8 +24,8 @@ extension `Foley Tests` {
         #expect(abs(20 * log10(Self.rms(window) / law)) < 1.5, "\(Self.rms(window)) against \(law)")
     }
 
-    @Test func `A puff falls in pitch as it dies`() {
-        let heard = Foley.Puff().pressures(interval: Self.interval).map(\.underlying)
+    @Test func `A puff falls in pitch as it dies`() throws {
+        let heard = try Foley.Puff().pressures(interval: Self.interval).map(\.underlying)
         func pitch(_ from: Double, _ to: Double) -> Double {
             let part = Array(heard[Int(from * Self.rate)..<Int(to * Self.rate)])
             let slope = zip(part.dropFirst(), part).map { $0 - $1 }

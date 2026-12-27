@@ -7,8 +7,8 @@ extension Foley {
         public var elastic: Contact.Elastic
         public var smallest: Space::Space.Length<Space.Physical, Double>
         public var largest: Space::Space.Length<Space.Physical, Double>
-        public var fewest: Int
-        public var most: Int
+        public var fewest: Cardinal
+        public var most: Cardinal
 
         public init(
             density: Density.Value<Double>,
@@ -28,8 +28,8 @@ extension Foley {
             self.elastic = elastic
             self.smallest = smallest
             self.largest = largest
-            self.fewest = Int(bitPattern: fewest)
-            self.most = Int(bitPattern: most)
+            self.fewest = fewest
+            self.most = most
         }
     }
 }
