@@ -229,4 +229,25 @@ extension `Foley Tests` {
         }
         #expect(swing.speed(at: Time.Duration.seconds(0.25)) == Velocity.amount(20))
     }
+
+    @Test func `A swing at one speed throughout sounds from its first samples`() throws {
+        var swing = Self.swing(peak: 20)
+        swing.shape = 0
+        #expect(try swing.pressures(interval: Self.interval).prefix(32).contains { $0.underlying.magnitude > 1e-6 })
+    }
+
+    @Test func `A grain is pushed as hard wherever between two samples it is hit`() throws {
+        func push(_ depth: (Double) -> Double) throws -> Double {
+            let depths = (0..<480).map { depth(Double($0)) }
+            return try Self.knocked(1, depths: depths, speeds: [Double](repeating: 0.4, count: 480)).reduce(0, +)
+        }
+        let even = try push { $0 * 1e-6 }
+        let bent = try push { $0 * $0 * 1e-8 }
+        #expect(even != 0)
+        #expect(abs(bent / even - 1) < 1e-9)
+    }
+
+    @Test func `A body of the shelf whose modes were not found gives the plate's error`() {
+        #expect(throws: Acoustics.Plate.Error.count) { try Foley.Body.Preset.solved(.failure(.count)) }
+    }
 }

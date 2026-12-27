@@ -51,7 +51,7 @@ extension Foley.Swing {
                 var (re, im) = (voices[index].re, voices[index].im)
                 var j = 1
                 var position = start
-                while j <= n, position < out.count {
+                while position >= 0, position < out.count, j <= n {
                     out[position] += (from + step * Double(j)) * im
                     (re, im) = (re * c - im * s, re * s + im * c)
                     j &+= 1

@@ -78,7 +78,7 @@
             Self.record("Foley.Swing.speed(at:)", expected: 0) {
                 Benchmark.consume(swing.speed(at: Time.Duration.seconds(0.005)))
             }
-            Self.record("Foley.Swing.pressures(interval:)", expected: 4) {
+            Self.record("Foley.Swing.pressures(interval:)", expected: 3) {
                 do throws(Foley.Error) {
                     try Benchmark.consume(swing.pressures(interval: Time.Duration.seconds(1 / 48_000.0)))
                 } catch {

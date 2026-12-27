@@ -5,9 +5,9 @@ extension Foley {
         rounded rule: FloatingPointRoundingRule = .up
     ) throws(Foley.Error) -> Int {
         let dt = interval.underlying
-        guard dt > 0, let count = Int(exactly: Swift.max((duration.underlying / dt).rounded(rule), 0)) else {
-            throw .interval
-        }
+        guard dt > 0, let count = Int(exactly: Swift.max((duration.underlying / dt).rounded(rule), 0)),
+            count >= 0
+        else { throw .interval }
         return count
     }
 
