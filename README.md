@@ -4,16 +4,12 @@ Use this package when a scene needs the short sound of something touched, steppe
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/foley", branch: "main")`
 - `.product(name: "Foley", package: "foley")`
-
-Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
-
-`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
 
 Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
 
@@ -38,6 +34,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Foley` (enum)
 - `Foley.Body` (struct)
 - `Foley.Breeze` (struct)
+- `Foley.Error` (enum)
 - `Foley.Ground` (struct)
 - `Foley.Match` (struct)
 - `Foley.Material` (struct)
