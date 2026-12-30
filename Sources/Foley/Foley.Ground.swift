@@ -1,4 +1,7 @@
+import Product_Macro
+
 extension Foley {
+    @Memberwise
     public struct Ground: Hashable, Sendable {
         public var density: Density.Value<Double>
         public var shear: Velocity.Value<Double>
@@ -9,28 +12,6 @@ extension Foley {
         public var largest: Space::Space.Length<Space.Physical, Double>
         public var fewest: Cardinal
         public var most: Cardinal
-
-        public init(
-            density: Density.Value<Double>,
-            shear: Velocity.Value<Double>,
-            poisson: Strain.Ratio.Value<Double>,
-            stone: Density.Value<Double>,
-            elastic: Contact.Elastic,
-            smallest: Space::Space.Length<Space.Physical, Double>,
-            largest: Space::Space.Length<Space.Physical, Double>,
-            fewest: Cardinal,
-            most: Cardinal
-        ) {
-            self.density = density
-            self.shear = shear
-            self.poisson = poisson
-            self.stone = stone
-            self.elastic = elastic
-            self.smallest = smallest
-            self.largest = largest
-            self.fewest = fewest
-            self.most = most
-        }
     }
 }
 
